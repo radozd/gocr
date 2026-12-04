@@ -137,7 +137,7 @@ func (pix Pix) GetGrayCopy(opt GrayOptions) Pix {
 }
 
 func (pix Pix) GetRawGrayData() []byte {
-	gray := pix.GetGrayCopy(DefaultGrayOptions)
+	gray := pix.GetGrayCopy(GrayOptions{Mode: GRAY_SIMPLE, MaximizeBrightness: false})
 	if gray == NullPix {
 		return nil
 	}
