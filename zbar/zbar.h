@@ -102,6 +102,7 @@ typedef enum zbar_symbol_type_e {
     ZBAR_CODE39      =     39,  /**< Code 39. @since 0.4 */
     ZBAR_PDF417      =     57,  /**< PDF417. @since 0.6 */
     ZBAR_QRCODE      =     64,  /**< QR Code. @since 0.10 */
+    ZBAR_DMTX        =     65,  /**< Data Matrix */
     ZBAR_CODE93      =     93,  /**< Code 93. @since 0.11 */
     ZBAR_CODE128     =    128,  /**< Code 128 */
 
@@ -168,7 +169,6 @@ typedef enum zbar_config_e {
     ZBAR_CFG_MIN_LEN = 0x20,    /**< minimum data length for valid decode */
     ZBAR_CFG_MAX_LEN,           /**< maximum data length for valid decode */
 
-    ZBAR_CFG_UNCERTAINTY = 0x40,/**< required video consistency frames */
 
     ZBAR_CFG_POSITION = 0x80,   /**< enable scanner to collect position data */
 
@@ -367,14 +367,16 @@ extern unsigned int zbar_symbol_get_data_length(const zbar_symbol_t *symbol);
  */
 extern int zbar_symbol_get_quality(const zbar_symbol_t *symbol);
 
-/** retrieve current cache count.  when the cache is enabled for the
- * image_scanner this provides inter-frame reliability and redundancy
- * information for video streams.
- * @returns < 0 if symbol is still uncertain.
- * @returns 0 if symbol is newly verified.
- * @returns > 0 for duplicate symbols
+/** Decoding status of a detected symbol. Legacy ZBAR_PARTIAL structured
+ * append groups retain their existing type and behavior.
  */
-extern int zbar_symbol_get_count(const zbar_symbol_t *symbol);
+typedef enum zbar_symbol_status_e {
+    ZBAR_SYMBOL_VALID = 0,
+    ZBAR_SYMBOL_DAMAGED = 1
+} zbar_symbol_status_t;
+
+/** DAMAGED results have empty data, but retain type and location. */
+extern zbar_symbol_status_t zbar_symbol_get_status(const zbar_symbol_t *symbol);
 
 /** retrieve the number of points in the location polygon.  the
  * location polygon defines the image area that the symbol was
@@ -483,7 +485,7 @@ extern const zbar_symbol_t*
 zbar_symbol_set_first_symbol(const zbar_symbol_set_t *symbols);
 
 /** raw result iterator.
- * @returns the first decoded symbol result in a set, *before* filtering
+ * @returns the first symbol result in a set (same as first_symbol since 0.50)
  * @returns NULL if the set is empty
  * @since 0.11
  */
@@ -1221,15 +1223,6 @@ zbar_image_scanner_parse_config (zbar_image_scanner_t *scanner,
            zbar_image_scanner_set_config(scanner, sym, cfg, val));
 }
 
-/** enable or disable the inter-image result cache (default disabled).
- * mostly useful for scanning video frames, the cache filters
- * duplicate results from consecutive images, while adding some
- * consistency checking and hysteresis to the results.
- * this interface also clears the cache
- */
-extern void zbar_image_scanner_enable_cache(zbar_image_scanner_t *scanner,
-                                            int enable);
-
 /** remove any previously decoded results from the image scanner and the
  * specified image.  somewhat more efficient version of
  * zbar_image_set_symbols(image, NULL) which may retain memory for
@@ -1252,8 +1245,9 @@ zbar_image_scanner_get_results(const zbar_image_scanner_t *scanner);
 
 /** scan for symbols in provided image.  The image format must be
  * "Y800" or "GRAY".
- * @returns >0 if symbols were successfully decoded from the image,
- * 0 if no symbols were found or -1 if an error occurs
+ * @returns the number of detected symbols (including DAMAGED),
+ * 0 if no symbols were found or -1 if an error occurs.
+ * Check zbar_symbol_get_status() before consuming symbol data.
  * @see zbar_image_convert()
  * @since 0.9 - changed to only accept grayscale images
  */

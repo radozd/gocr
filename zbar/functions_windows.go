@@ -1,6 +1,7 @@
 package zbar
 
 // #include <stdlib.h>
+// #include "zbar.h"
 import "C"
 
 import (
@@ -29,6 +30,7 @@ var (
 	_zbar_image_first_symbol  = zbarDll.NewProc("zbar_image_first_symbol")
 	_zbar_symbol_next         = zbarDll.NewProc("zbar_symbol_next")
 	_zbar_symbol_get_type     = zbarDll.NewProc("zbar_symbol_get_type")
+	_zbar_symbol_get_status   = zbarDll.NewProc("zbar_symbol_get_status")
 	_zbar_symbol_get_data     = zbarDll.NewProc("zbar_symbol_get_data")
 	_zbar_symbol_get_loc_size = zbarDll.NewProc("zbar_symbol_get_loc_size")
 	_zbar_symbol_get_loc_x    = zbarDll.NewProc("zbar_symbol_get_loc_x")
@@ -95,6 +97,11 @@ func zbar_image_first_symbol(img image) symbol {
 func zbar_symbol_next(sym symbol) symbol {
 	n, _, _ := _zbar_symbol_next.Call(uintptr(sym.p))
 	return symbol{p: unsafe.Pointer(n)}
+}
+
+func zbar_symbol_is_damaged(sym symbol) bool {
+	status, _, _ := _zbar_symbol_get_status.Call(uintptr(sym.p))
+	return status == uintptr(C.ZBAR_SYMBOL_DAMAGED)
 }
 
 func zbar_symbol_get_data(sym symbol) string {

@@ -12,4 +12,5 @@ type Code struct {
 	Y        int
 	Width    int
 	Height   int
+	Damaged bool
 }

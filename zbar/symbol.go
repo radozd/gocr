@@ -64,11 +64,14 @@ func (sym symbol) each(f func(Code)) {
 
 		code := Code{
 			CodeType: s.symbol_type(),
-			Value:    s.string(),
+			Damaged:  zbar_symbol_is_damaged(s),
 			X:        x1,
 			Y:        y1,
 			Width:    x2 - x1,
 			Height:   y2 - y1,
+		}
+		if !code.Damaged {
+			code.Value = s.string()
 		}
 		f(code)
 		s = s.next()

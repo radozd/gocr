@@ -4,8 +4,9 @@
 package zbar
 
 // #include <stdlib.h>
-// #cgo LDFLAGS: libzbar64.a /Library/Developer/CommandLineTools/SDKs/MacOSX15.sdk/usr/lib/libiconv.tbd
-// #include <zbar.h>
+// #cgo darwin LDFLAGS: ${SRCDIR}/libzbar64.a -liconv
+// #cgo linux LDFLAGS: ${SRCDIR}/libzbar64.a -lm
+// #include "zbar.h"
 import "C"
 import "unsafe"
 
@@ -68,6 +69,10 @@ func zbar_image_first_symbol(img image) symbol {
 func zbar_symbol_next(sym symbol) symbol {
 	n := C.zbar_symbol_next(sym.p)
 	return symbol{p: n}
+}
+
+func zbar_symbol_is_damaged(sym symbol) bool {
+	return C.zbar_symbol_get_status(sym.p) == C.ZBAR_SYMBOL_DAMAGED
 }
 
 func zbar_symbol_get_data(sym symbol) string {
