@@ -121,24 +121,26 @@ type EnhanceOptions struct {
 
 	Contrast int
 
-	RemoveBorders int
-	Normalize     int
+	RemoveBorders  int
+	Normalize      int
+	RemoveGradient int
 }
 
 var DefaultEnhanceOptions = EnhanceOptions{
-	TileX:         10,
-	TileY:         10,
-	Thresh:        40,
-	MinCount:      40,
-	WhitePoint:    250,
-	SmoothX:       4,
-	SmoothY:       4,
-	Gamma:         0,
-	GammaMin:      40,
-	GammaMax:      240,
-	Contrast:      80,
-	RemoveBorders: 80,
-	Normalize:     1,
+	TileX:          10,
+	TileY:          10,
+	Thresh:         40,
+	MinCount:       40,
+	WhitePoint:     250,
+	SmoothX:        4,
+	SmoothY:        4,
+	Gamma:          0,
+	GammaMin:       40,
+	GammaMax:       240,
+	Contrast:       80,
+	RemoveBorders:  80,
+	Normalize:      64,
+	RemoveGradient: 0,
 }
 
 const (

@@ -15,6 +15,15 @@ func (pix Pix) EnhancedCopy(opt EnhanceOptions) Pix {
 		return NullPix
 	}
 
+	if opt.RemoveGradient > 0 {
+		tmp := pixBackgroundNorm(enhanced, NullPix, NullPix, opt.RemoveGradient, opt.RemoveGradient,
+			60, opt.RemoveGradient*opt.RemoveGradient/4, opt.WhitePoint, 2, 2)
+		if tmp != NullPix {
+			enhanced.Destroy()
+			enhanced = tmp
+		}
+	}
+
 	if opt.Normalize > 0 {
 		var hist Numa
 		if d == 32 {
@@ -33,7 +42,7 @@ func (pix Pix) EnhancedCopy(opt EnhanceOptions) Pix {
 			p1, ok1 := numaHistogramGetValFromRank(hist, 0.01)
 			p99, ok99 := numaHistogramGetValFromRank(hist, 0.99)
 
-			if ok1 && ok99 {
+			if ok1 && ok99 && int(p99-p1) >= opt.Normalize {
 				pixGammaTRC(enhanced, enhanced, 1.0, int(p1), int(p99))
 			}
 		}

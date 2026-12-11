@@ -437,3 +437,33 @@ func (pix Pix) MaskAll(opt MaskOptions) {
 		mask4.Destroy()
 	}
 }
+
+func (pix Pix) HasText(thresh int) bool {
+	mask := pixConvertTo1(pix, thresh)
+	if mask == NullPix {
+		return false
+	}
+	defer mask.Destroy()
+
+	words := pixCloseBrick(NullPix, mask, 15, 1)
+	if words == NullPix {
+		return false
+	}
+	defer words.Destroy()
+
+	boxes := pixConnCompBB(words, 8)
+	if boxes.p == nil {
+		return false
+	}
+	defer boxaDestroy(&boxes)
+
+	found := false
+
+	boxes.Draw(func(x, y, w, h int) {
+		if h >= 10 && h <= 80 && w >= 25 && w >= 2*h && w <= 25*h {
+			found = true
+		}
+	})
+
+	return found
+}

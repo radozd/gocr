@@ -5,6 +5,7 @@
 *.png
 *.pgm
 server
+hastext
 *.dll
 *.a
 *.exe

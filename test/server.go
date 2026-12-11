@@ -29,6 +29,7 @@ var paramsEnhance map[string]*int = map[string]*int{
 	"factor":    &leptonica.DefaultEnhanceOptions.Contrast,
 	"border":    &leptonica.DefaultEnhanceOptions.RemoveBorders,
 	"normalize": &leptonica.DefaultEnhanceOptions.Normalize,
+	"gradient":  &leptonica.DefaultEnhanceOptions.RemoveGradient,
 }
 
 var paramsGray map[string]*int = map[string]*int{
@@ -195,7 +196,8 @@ func serveHTML(w http.ResponseWriter, r *http.Request) {
 		sliderInt(paramsEnhance, "gammamax", 1, 254) +
 		sliderInt(paramsEnhance, "factor", 0, 100) +
 		sliderInt(paramsEnhance, "border", 1, 255) +
-		sliderInt(paramsEnhance, "normalize", 0, 1) + `
+		sliderInt(paramsEnhance, "normalize", 0, 255) +
+		sliderInt(paramsEnhance, "gradient", 0, 128) + `
 			</fieldset>
 			<fieldset>
 				<legend>Gray</legend>` +
